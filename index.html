@@ -88,7 +88,7 @@ td a{color:inherit;font-weight:700;text-decoration:none;font-size:17px}
 .f{display:block}
 .f>span,.lab{display:block;margin-bottom:5px;font-size:13px;color:var(--ink-2)}
 .wide{grid-column:1/-1}
-input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{width:100%;height:42px;padding:0 12px;border:1px solid var(--pink-line);border-radius:0;background:#fff}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{width:100%;height:42px;padding:0 12px;border:1px solid var(--pink-line);border-radius:10px;background:#fff}
 textarea{height:auto;min-height:96px;padding:10px 12px;resize:vertical;line-height:1.7;field-sizing:content}
 input::placeholder,textarea::placeholder{color:#94747c}
 input[type=checkbox],input[type=radio]{width:17px;height:17px;margin:0;accent-color:var(--wine);flex:none}
@@ -118,26 +118,26 @@ section.part>h2{margin-bottom:18px}
 .nav .btn:disabled{opacity:.3;cursor:default}
 .legend{display:flex;gap:18px;font-size:13px}
 .legend label{display:flex;gap:7px;align-items:center;cursor:pointer}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--line)}
-.cal>.wd{padding:7px 10px;font-size:13px;color:var(--ink-2);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.day{min-height:118px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cal>.wd{padding:7px 10px;font-size:13px;color:var(--ink-2);background:var(--paper)}
+.day{min-height:118px;padding:6px;background:var(--paper);cursor:pointer}
 .day:hover{background:var(--paper-2)}
 .day.out{background:#f9f3f4}.day.out .d{color:#a58a91}
 .d{display:inline-block;min-width:26px;height:26px;margin-bottom:3px;text-align:center;line-height:26px;font-size:14px}
 .sun .d,.wd.sun{color:#A3182F}
 .now .d{background:var(--wine);color:#fff!important}
-.ev{display:block;width:100%;margin-bottom:3px;padding:3px 7px;font-size:13px;line-height:1.4;border-left:3px solid transparent}
+.ev{display:block;width:100%;margin-bottom:3px;padding:3px 7px;font-size:13px;line-height:1.4}
 .ev:hover{text-decoration:underline;text-underline-offset:2px}
 .ev small{font-size:12px;opacity:.85;margin-right:4px}
 .ev.class{background:var(--pink)}
 .ev.course{background:var(--wine);color:#fff}
-.ev.activity{background:#fff;border:1px solid var(--wine);padding:2px 9px;color:var(--wine)}
-.ev.shift{background:#E5E0E1;border-left-color:#8b7a7f}
-.ev.personal{background:transparent;border-left-color:var(--wine)}
+.ev.activity{background:#fff;border:1px solid var(--wine);padding:2px 6px;color:var(--wine)}
+.ev.shift{background:#E2DBDD}
+.ev.personal{background:#fff;border:1px dashed var(--ink-2);padding:2px 6px}
 .ev.off{text-decoration:line-through;color:var(--ink-2);background:var(--paper-2)}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--line)}
-.week>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px}
-.wh{font-size:15px}.wh.now{background:var(--pink);font-weight:700}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.week>div{background:var(--paper);padding:10px}
+.wh{font-size:15px}.week>.wh.now{background:var(--pink);font-weight:700}
 .we{min-height:120px}.wc{min-height:240px}
 .cap{font-size:12px;color:var(--ink-2);margin-bottom:7px;display:block}
 .chk{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px;line-height:1.5}
@@ -149,13 +149,14 @@ section.part>h2{margin-bottom:18px}
 .wc form input{height:34px!important;padding:0 8px!important;font-size:13px;margin-top:6px;border-color:var(--line)!important}
 
 /* 시간표 */
-.tt{display:grid;border-top:1px solid var(--ink);border-left:1px solid var(--line)}
-.tt>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tt{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tt>div{background:var(--paper)}
 .tt .hd{padding:8px;text-align:center}
 .tt .hr{padding:4px 10px;font-size:13px;color:var(--ink-2);height:66px}
-.tt .col{position:relative;border-bottom:0!important}
+.tt .hr{border-bottom:1px solid var(--line)}.tt .hr:last-child,.tt .col i:nth-of-type(9){border-bottom:0!important}
+.tt .col{position:relative}
 .tt .col i{display:block;height:66px;border-bottom:1px solid var(--line)}
-.blk{position:absolute;padding:7px 10px;background:var(--pink);border-left:3px solid var(--wine);overflow:hidden;font-size:14px;line-height:1.4;color:inherit;text-decoration:none}
+.blk{position:absolute;padding:7px 10px;background:var(--pink);overflow:hidden;font-size:14px;line-height:1.4;color:inherit;text-decoration:none}
 .blk:hover{background:var(--pink-deep)}
 .blk b{display:block;font-weight:700}
 
@@ -197,6 +198,17 @@ dialog .actions .danger{margin-right:auto}
 #toast button{border-bottom:1px solid #fff}
 .bk{padding:18px 0;border-top:1px solid var(--line)}
 .bk p{margin:4px 0 12px;font-size:14px;color:var(--ink-2)}
+.btn,.grades button{border-radius:10px}
+.tile,.sheet{border-radius:20px}
+.tabs{padding-left:20px}.tabs a{border-radius:12px 12px 0 0}
+.gpa,.pay{border-radius:16px}
+.memo,#toast{border-radius:14px}
+dialog{border-radius:22px}
+.ev{border-radius:7px}.d{border-radius:8px}.blk{border-radius:10px}
+.memo input,.memo textarea{border-radius:0!important}
+.home{grid-template-columns:repeat(3,1fr)}.home .tile{min-height:150px;padding:24px 28px}
+.main-cal{margin:44px 0 18px;font-size:26px}
+.pay .big+.small{margin-top:6px}
 </style>
 </head>
 <body>
@@ -278,13 +290,14 @@ const meetOk=m=>ptime(m.start)&&ptime(m.end)&&mins(ptime(m.end))>mins(ptime(m.st
 const meetTxt=c=>c.meetings.filter(meetOk).map(m=>`${DAYS[m.day]} ${m.start}~${m.end}`).join(', ');
 const roomTxt=c=>[...new Set(c.meetings.map(m=>m.room).filter(Boolean))].join(', ');
 const owner=x=>x.scope==='course'?cname(course(x.ownerId)||{}):x.scope==='activity'?(act(x.ownerId)||{}).name:'';
-const inScope=(x,sc)=>sc.t==='all'||(x.scope===sc.t&&x.ownerId===sc.id);
+const inSem=(x,id)=>x.scope==='course'?(course(x.ownerId)||{}).semId===id:x.scope==='activity'?((act(x.ownerId)||{}).semIds||[]).includes(id):true;
+const inScope=(x,sc)=>sc.t==='all'?!sc.sem||inSem(x,sc.sem):(x.scope===sc.t&&x.ownerId===sc.id);
 const shiftH=s=>{let m=mins(s.end)-mins(s.start);if(m<=0)m+=1440;return m/60};
 const hidden=new Set();
 function items(date,sc){
   const out=[],wd=D(date).getDay(),show=k=>sc.t!=='all'||!hidden.has(k);
   if(sc.t!=='activity'&&show('class'))for(const c of S.courses){
-    if(sc.t==='course'&&c.id!==sc.id)continue;
+    if(sc.t==='course'&&c.id!==sc.id||sc.sem&&c.semId!==sc.sem)continue;
     const s=sem(c.semId);if(!s||date<s.start||date>s.end)continue;
     for(const m of c.meetings)if(+m.day===wd&&meetOk(m))out.push({k:'class',id:c.id,time:m.start,txt:sc.t==='course'?`수업${m.room?' · '+m.room:''}`:cname(c),off:c.skips.includes(date)});
   }
@@ -342,15 +355,16 @@ function render(){
 const missing=(h,w)=>`<div class="sheet empty">${w}을(를) 찾을 수 없어요.<br><a class="btn" href="${esc(h)}">돌아가기</a></div>`;
 const tabs=(base,list,now)=>`<nav class="tabs">${list.map(([k,t])=>`<a href="${esc(base+'/'+k)}"${k===now?' aria-current="page"':''}>${t}</a>`).join('')}</nav>`;
 
-function vHome(){
-  return `<div class="head"><h1>학기</h1></div><div class="tiles">${sems().map(s=>{
+function vHome(){const md=dayMode.home||'month',sc={t:'all'};
+  return `<div class="head"><h1>학기</h1></div><div class="tiles home">${sems().map(s=>{
     const c=S.courses.filter(x=>x.semId===s.id),g=gpa(c);
     return `<a class="tile" href="#/s/${esc(s.id)}"><b>${esc(s.name)}</b><span class="sub num">${s.start.replaceAll('-','.')} – ${s.end.replaceAll('-','.')}<br>강좌 ${c.length}개${g.avg!=null?` · 평점 ${g2(g.avg)}`:''}</span></a>`}).join('')}
-    <button class="tile add" data-act="semNew"><i>+</i>학기 추가</button></div>`}
+    <button class="tile add" data-act="semNew"><i>+</i>학기 추가</button></div>
+  <h2 class="main-cal">캘린더</h2><div class="sheet"><div class="subtabs">${[['month','월간 캘린더'],['week','주간 캘린더']].map(([k,t])=>`<button data-act="mode" data-id="home" data-m="${k}" aria-pressed="${k===md}">${t}</button>`).join('')}</div>${md==='week'?week(sc):month(sc)}</div>`}
 
 function vSem(s){
   const u='#/s/'+esc(s.id),c=S.courses.filter(x=>x.semId===s.id),cr=c.reduce((a,x)=>a+(+x.credit||0),0),ac=S.activities.filter(x=>x.semIds.includes(s.id));
-  const t=today(),nx=S.events.filter(e=>e.date>=t).sort((a,b)=>a.date<b.date?-1:1)[0],m=t.slice(0,7),p=pay(m);
+  const t=today(),nx=S.events.filter(e=>e.date>=t&&inSem(e,s.id)).sort((a,b)=>a.date<b.date?-1:1)[0],m=t.slice(0,7),p=pay(m);
   const T=(h,b,x)=>`<a class="tile" href="${u}/${h}"><b>${b}</b><span class="sub">${x}</span></a>`;
   return `<div class="head"><div><h1>${esc(s.name)}</h1><p class="num">${s.start.replaceAll('-','.')} – ${s.end.replaceAll('-','.')}</p></div><button class="link" data-act="semEdit" data-id="${esc(s.id)}">학기 정보 수정</button></div><div class="tiles">
   ${T('courses','나의 강좌',c.length?`${c.length}개 강좌 · ${hfmt(cr)}학점`:'아직 등록한 강좌가 없어요')}
@@ -401,7 +415,7 @@ function vAct(s,a,tab){const sc={t:'activity',id:a.id};
   return `<div class="head"><div><h1>${esc(a.name)}</h1><p>${sems().filter(x=>a.semIds.includes(x.id)).map(x=>esc(x.name)).join(', ')}</p></div><button class="link" data-act="actEdit" data-id="${esc(a.id)}">활동 정보 수정</button></div>${tabs(`#/s/${s.id}/a/${a.id}`,[['month','월간 캘린더'],['week','주간 캘린더'],['memo','메모']],tab)}<div class="sheet">${tab==='memo'?memos('activity',a.id):tab==='week'?week(sc,s.id):month(sc,s.id)}</div>`}
 
 /* --- 통합 캘린더 --- */
-function vCal(s,tab){const sc={t:'all'};
+function vCal(s,tab){const sc={t:'all',sem:s.id};
   return `<div class="head"><h1>캘린더</h1></div>${tabs(`#/s/${s.id}/calendar`,[['month','월간 캘린더'],['week','주간 캘린더'],['timetable','강의 시간표']],tab)}<div class="sheet">${tab==='timetable'?timetable(s):tab==='week'?week(sc,s.id):month(sc,s.id)}</div>`}
 const legend=()=>`<div class="legend">${[['class','강의'],['activity','비교과'],['shift','알바'],['personal','개인 일정']].map(([k,t])=>`<label><input type="checkbox" data-act="filter" data-k="${k}"${hidden.has(k)?'':' checked'}>${t}</label>`).join('')}</div>`;
 const scAttr=sc=>`data-t="${sc.t}" data-owner="${esc(sc.id||'')}"`;
@@ -410,9 +424,9 @@ const navBar=(k,title,unit,long,min)=>`<div class="nav"><button class="btn" data
 const mTitle=m=>`${m.slice(0,4)}년 ${+m.slice(5,7)}월`;
 function grid(m,cell){const f=m+'-01',st=addD(f,-D(f).getDay()),n=Math.ceil((D(f).getDay()+new Date(+m.slice(0,4),+m.slice(5),0).getDate())/7)*7;let h=DAYS.map((d,i)=>`<div class="wd${i?'':' sun'}">${d}</div>`).join('');for(let i=0;i<n;i++)h+=cell(addD(st,i));return `<div class="cal">${h}</div>`}
 const dcls=(d,m)=>`day${d.slice(0,7)!==m?' out':''}${d===today()?' now':''}${D(d).getDay()?'':' sun'}`;
-function month(sc,sid){const k=`${sc.t}${sc.id||''}:${sid}`,m=at(k,sid).slice(0,7);
+function month(sc,sid){const k=`${sc.t}${sc.id||''}:${sid||'home'}`,m=at(k,sid).slice(0,7);
   return `<div class="bar">${navBar(k,mTitle(m),'m')}<div style="display:flex;gap:24px;align-items:center">${sc.t==='all'?legend():''}${plus(sc)}</div></div>${grid(m,d=>`<div class="${dcls(d,m)}" data-act="eventNew" ${scAttr(sc)} data-date="${d}"><button class="d num" aria-label="${nice(d)} 일정 추가">${+d.slice(8)}</button>${items(d,sc).map(i=>evBtn(i,d)).join('')}</div>`)}`}
-function week(sc,sid){const k=`${sc.t}${sc.id||''}:${sid}`,c=at(k,sid),st=addD(c,-D(c).getDay()),ds=[0,1,2,3,4,5,6].map(i=>addD(st,i)),e=ds[6];
+function week(sc,sid){const k=`${sc.t}${sc.id||''}:${sid||'home'}`,c=at(k,sid),st=addD(c,-D(c).getDay()),ds=[0,1,2,3,4,5,6].map(i=>addD(st,i)),e=ds[6];
   const cs=S.checks.filter(x=>inScope(x,sc)&&x.date>=st&&x.date<=e),dn=cs.filter(x=>x.done).length;
   return `<div class="bar">${navBar(k,`${st.slice(0,4)}년 ${+st.slice(5,7)}.${+st.slice(8)} – ${+e.slice(5,7)}.${+e.slice(8)}`,'w',1)}<div style="display:flex;gap:24px;align-items:center">${sc.t==='all'?legend():''}${dn||showDone?`<button class="link small" data-act="showDone">${showDone?'완료한 일 숨기기':`완료한 일 ${dn}개 보기`}</button>`:''}${plus(sc)}</div></div><div class="week">
   ${ds.map(d=>`<div class="wh num${d===today()?' now':''}">${DAYS[D(d).getDay()]} ${+d.slice(5,7)}.${+d.slice(8)}</div>`).join('')}
@@ -428,7 +442,7 @@ function timetable(s0){
       return `<a class="blk" href="#/s/${esc(s.id)}/c/${esc(e.c.id)}/basic" style="top:${(a/60-H0)*PX}px;height:${(b-a)/60*PX-1}px;left:${100*k/n}%;width:${100/n}%"><b>${esc(cname(e.c))}</b>${esc(e.m.room)}</a>`}).join('')};
   const hrs=[];for(let h=H0;h<H1;h++)hrs.push(h);
   return `<div class="bar"><div class="nav">${nb(-1,i-1)}<h2>${esc(s.name)}</h2>${nb(1,i+1)}</div></div><div class="tt" style="grid-template-columns:110px repeat(${days.length},minmax(0,1fr))"><div class="hd"></div>${days.map(d=>`<div class="hd">${DAYS[d]}</div>`).join('')}
-  <div style="border:0">${hrs.map(h=>`<div class="hr num" style="border-right:1px solid var(--line);border-bottom:1px solid var(--line)">${p2(h)}:00 – ${p2(h+1)}:00</div>`).join('')}</div>${days.map(d=>`<div class="col">${hrs.map(()=>'<i></i>').join('')}${col(d)}</div>`).join('')}</div>
+  <div>${hrs.map(h=>`<div class="hr num">${p2(h)}:00 – ${p2(h+1)}:00</div>`).join('')}</div>${days.map(d=>`<div class="col">${hrs.map(()=>'<i></i>').join('')}${col(d)}</div>`).join('')}</div>
   ${out.length?`<p style="margin-top:16px">9시~18시를 벗어나는 수업: ${out.map(x=>`${esc(cname(x.c))} (${DAYS[x.day]} ${x.m.start}~${x.m.end}${x.m.room?', '+esc(x.m.room):''})`).join(', ')}</p>`:''}${none.length?`<p class="sub" style="margin-top:10px">수업시간을 입력하지 않은 강좌: ${none.map(c=>esc(cname(c))).join(', ')}</p>`:''}`}
 
 /* --- 메모 --- */
@@ -439,7 +453,7 @@ function memos(scope,id){const l=S.memos.filter(m=>m.scope===scope&&m.ownerId===
 function pay(m){const sum=S.shifts.filter(s=>s.date.startsWith(m)).reduce((a,s)=>a+shiftH(s),0),o=S.hours[m],h=o==null?sum:o,gross=Math.round(h*WAGE),tax=Math.round(gross*33/1000);return{sum,h,manual:o!=null,gross,tax,net:gross-tax}}
 const payBox=m=>{const p=pay(m);return{gross:won(p.gross),gs:`시급 ${won(WAGE)} × ${hfmt(p.h)}시간`,net:won(p.net),ns:`월급에서 3.3% (${won(p.tax)}) 공제`,
   hs:p.manual?`직접 입력한 시간이에요. 달력 합계는 ${hfmt(p.sum)}시간 <button class="link" data-act="hoursReset" data-m="${m}">달력 합계로 되돌리기</button>`:'달력에 넣은 근무의 합계예요. 숫자를 눌러 고칠 수 있어요.'}};
-function vJob(s){const k='job:'+s.id;let m=at(k,s.id).slice(0,7);if(m<JOB_START)m=JOB_START;const p=pay(m),b=payBox(m);
+function vJob(s){const k='job';let m=at(k).slice(0,7);if(m<JOB_START)m=JOB_START;const p=pay(m),b=payBox(m);
   return `<div class="head"><h1>알바</h1></div><div class="sheet"><div class="bar">${navBar(k,mTitle(m),'m',0,m<=JOB_START)}<button class="btn" data-act="fill" data-m="${m}">요일로 한꺼번에 넣기</button></div>
   ${grid(m,d=>`<div class="${dcls(d,m)}" data-act="shiftNew" data-date="${d}"><button class="d num" aria-label="${nice(d)} 근무 추가">${+d.slice(8)}</button>${S.shifts.filter(x=>x.date===d).sort((a,b)=>a.start<b.start?-1:1).map(x=>`<button class="ev shift num" data-act="shift" data-id="${esc(x.id)}">${x.start}–${x.end}<br><small>${hfmt(shiftH(x))}시간${x.memo?' · '+esc(x.memo):''}</small></button>`).join('')}</div>`)}
   <div class="pay"><div><h3>${+m.slice(5)}월에 일한 시간</h3><p class="big"><input id="hours" class="num" data-m="${m}" inputmode="decimal" value="${hfmt(p.h)}" aria-label="일한 시간"> <small>시간</small></p><p class="sub small" id="phs">${b.hs}</p></div><div><h3>월급</h3><p class="big num" id="pg">${b.gross}</p><p class="sub small num" id="pgs">${b.gs}</p></div><div><h3>실수령액</h3><p class="big num" id="pn">${b.net}</p><p class="sub small num" id="pns">${b.ns}</p></div></div></div>`}
