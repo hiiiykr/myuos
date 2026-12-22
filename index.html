@@ -95,6 +95,8 @@ input[type=checkbox],input[type=radio]{width:17px;height:17px;margin:0;accent-co
 [aria-invalid=true]{border-color:var(--err)!important;background:#fff3f4!important}
 .choices{display:flex;flex-wrap:wrap;gap:10px 22px;min-height:42px;align-items:center}
 .choices label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.per{display:flex;gap:10px;max-width:760px}.per input{flex:1}.per .btn{height:42px}
+#perMsg{min-height:21px;margin:5px 0 9px}
 .meet{display:grid;grid-template-columns:110px 100px 14px 100px 1fr 44px;gap:10px;align-items:center;margin-bottom:8px;max-width:760px}
 section.part{padding:0 0 30px;margin-bottom:30px;border-bottom:1px solid var(--line)}
 section.part>h2{margin-bottom:18px}
@@ -390,8 +392,24 @@ function vCourses(s){const n=S.courses.some(x=>x.semId===s.id),u=`#/s/${esc(s.id
 const blankCourse=sid=>({id:uid(),semId:sid,name:'',basis:'상대평가',category:'',kind:'전공필수',code:'',credit:3,subject:'',meetings:[{day:1,start:'',end:'',room:''}],prof:'',contact:'',evals:{},grade:'',skips:[]});
 const F=(l,f,v,x='')=>`<label class="f"><span>${l}</span><input data-f="${f}" value="${esc(v)}" ${x}></label>`;
 const Sel=(l,f,v,o)=>`<label class="f"><span>${l}</span><select data-f="${f}">${o.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select></label>`;
+/* 교시 → 시간. 1교시 09:00~09:50, 이후 한 시간씩, 9교시 17:00~17:50 */
+function periods(t){
+  t=String(t||'').trim();if(!t)return null;
+  const out=[],re=/([월화수목금토일](?:요일)?(?:\s*[,·]?\s*[월화수목금토일](?:요일)?)*)\s*[\[(［（]?\s*(\d+(?:\s*(?:교시)?\s*[,.·~\-–\s]\s*\d+)*)\s*(?:교시)?\s*[\])］）]?/g;
+  const rest=t.replace(re,(_,ds,ps)=>{
+    const n=new Set();ps.replace(/교시/g,'').replace(/\s*([~\-–])\s*/g,'~').split(/[,.·\s]+/).filter(Boolean).forEach(x=>{const v=x.split('~').map(Number);for(let i=v[0];i<=Math.min(v.at(-1),99);i++)n.add(i);if(v.at(-1)<v[0])n.add(0)});
+    const l=[...n].sort((a,b)=>a-b),days=[...ds.replace(/요일/g,'')].filter(x=>DAYS.includes(x));
+    for(const d of days)l.forEach((x,i)=>{if(i&&l[i-1]===x-1)out.at(-1).b=x;else out.push({day:DAYS.indexOf(d),a:x,b:x})});return ''});
+  if(!out.length||/[^\s,;\/·]/.test(rest))return{err:'화[1,2,3]처럼 적어 주세요. 여러 요일은 화[1,2] 목[3]처럼 이어 적으면 돼요.'};
+  if(out.some(x=>x.a<1||x.b>9))return{err:'1교시부터 9교시까지만 바꿀 수 있어요. 다른 시간은 아래에 직접 적어 주세요.'};
+  return{list:out.map(x=>({day:x.day,start:p2(x.a+8)+':00',end:p2(x.b+8)+':50'}))}}
+function applyPeriods(c){const r=periods(c.periodText);if(!r)return'';if(r.err)return r.err;
+  const room=(c.meetings.at(-1)||{}).room||'';c.meetings=c.meetings.filter(m=>m.start||m.end);
+  for(const m of r.list)if(!c.meetings.some(x=>+x.day===m.day&&x.start===m.start&&x.end===m.end))c.meetings.push({...m,room});
+  c.periodText='';return''}
+const perTxt=c=>{const r=periods(c.periodText);return!r?'':r.err?`<span class="danger">${r.err}</span>`:r.list.map(m=>`${DAYS[m.day]} ${m.start}~${m.end}`).join(', ')};
 const pBasic=c=>`<div class="fields">${F('강의명','name',c.name)}${Sel('평가기준','basis',c.basis,['절대평가','상대평가'])}${F('교과구분','category',c.category)}${Sel('강의구분','kind',c.kind,KINDS)}${F('교과번호(분반)','code',c.code,'placeholder="예: 12345(01)"')}${F('학점','credit',c.credit,'type="number" min="0" max="20" step="0.5"')}
-  <div class="wide"><span class="lab">수업시간과 강의실</span>${c.meetings.map((m,i)=>`<div class="meet"><select data-f="meetings.${i}.day" aria-label="요일">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}"${+m.day===d?' selected':''}>${DAYS[d]}요일</option>`).join('')}</select><input data-f="meetings.${i}.start" data-time value="${esc(m.start)}" placeholder="09:00" aria-label="시작 시간"><span>~</span><input data-f="meetings.${i}.end" data-time value="${esc(m.end)}" placeholder="10:50" aria-label="끝나는 시간"><input data-f="meetings.${i}.room" value="${esc(m.room)}" placeholder="강의실" aria-label="강의실"><button type="button" class="link small" data-act="meetDel" data-i="${i}">삭제</button></div>`).join('')}<button type="button" class="link" data-act="meetAdd">+ 수업시간 추가</button></div></div>`;
+  <div class="wide"><span class="lab">수업시간과 강의실</span><div class="per"><input data-f="periodText" data-period value="${esc(c.periodText)}" placeholder="교시로 입력 (예: 화[1,2,3] 목[5,6])" aria-label="교시로 수업시간 입력" data-focus="per"><button type="button" class="btn" data-act="periodAdd">시간으로 변환</button></div><p class="small sub" id="perMsg" role="status">${perTxt(c)}</p>${c.meetings.map((m,i)=>`<div class="meet"><select data-f="meetings.${i}.day" aria-label="요일">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}"${+m.day===d?' selected':''}>${DAYS[d]}요일</option>`).join('')}</select><input data-f="meetings.${i}.start" data-time value="${esc(m.start)}" placeholder="09:00" aria-label="시작 시간"><span>~</span><input data-f="meetings.${i}.end" data-time value="${esc(m.end)}" placeholder="10:50" aria-label="끝나는 시간"><input data-f="meetings.${i}.room" value="${esc(m.room)}" placeholder="강의실" aria-label="강의실"><button type="button" class="link small" data-act="meetDel" data-i="${i}">삭제</button></div>`).join('')}<button type="button" class="link" data-act="meetAdd">+ 수업시간 추가</button></div></div>`;
 const pProf=c=>`<div class="fields">${F('성명','prof',c.prof)}${F('연락처','contact',c.contact,'placeholder="이메일 또는 전화번호"')}</div>`;
 const evalSum=c=>+EVALS.reduce((a,k)=>a+(+c.evals[k]||0),0).toFixed(2);
 const sumTxt=c=>{const t=evalSum(c);return `합계 <b class="num">${t}%</b><em>${t===100?'100%를 채웠어요':t<100?`${+(100-t).toFixed(2)}% 더 필요해요`:`${+(t-100).toFixed(2)}% 넘었어요`}</em>`};
@@ -530,6 +548,7 @@ const scOf=d=>({t:d.t,id:d.owner});
 const A={
   semNew:()=>semModal(),semEdit:d=>semModal(sem(d.id)),
   goCourse:(d,e)=>{const a=$('a',e);if(a)go(a.getAttribute('href'))},
+  periodAdd:(d,e)=>{const c=rootOf(e);if(!String(c.periodText||'').trim()){$('[data-period]').focus();return}if(applyPeriods(c))return $('[data-period]').focus();save();render();$('[data-period]').focus()},
   meetAdd:(d,e)=>{const c=rootOf(e),l=c.meetings.at(-1);c.meetings.push({day:l?Math.min(+l.day+1,6):1,start:l?l.start:'',end:l?l.end:'',room:l?l.room:''});save();render()},
   meetDel:(d,e)=>{const c=rootOf(e);change(()=>c.meetings.splice(+d.i,1),'수업시간을 삭제했어요')},
   draftClear:d=>change(()=>{delete S.drafts[d.id]},'적어둔 내용을 비웠어요'),
@@ -565,6 +584,7 @@ document.addEventListener('submit',ev=>{const f=ev.target,k=f.dataset.actSubmit;
   if(k==='checkAdd'){const t=f.text.value.trim();if(!t)return;f.text.value='';const sc=scOf(f.dataset);change(()=>S.checks.push({id:uid(),scope:sc.t==='all'?'personal':sc.t,ownerId:sc.id||'',date:f.dataset.date,text:t,done:false}))}
   if(k==='courseCreate'){const c=S.drafts[f.dataset.id],bad=(t,q)=>{$('#msg').textContent=t;const x=$(q,f);if(x)x.focus()};
     if(!c.name.trim())return bad('강의명을 적어 주세요.','[data-f=name]');
+    const pe=applyPeriods(c);if(pe)return bad(pe,'[data-period]');
     const mi=c.meetings.findIndex(m=>(m.start||m.end)&&!meetOk(m));if(mi>=0)return bad('수업시간을 확인해 주세요. 09:00처럼 적고, 끝나는 시간이 더 늦어야 해요.',`[data-f="meetings.${mi}.start"]`);
     const t=evalSum(c);if(t&&t!==100)return bad(`평가방법 합계가 ${t}%예요. 100%로 맞추거나 모두 비워 두세요.`,`[data-f="evals.출석"]`);
     c.meetings=c.meetings.filter(m=>m.start||m.end||m.room);S.courses.push(c);delete S.drafts[f.dataset.id];save();go(`#/s/${c.semId}/courses`);toast('강좌를 등록했어요')}
@@ -576,6 +596,7 @@ document.addEventListener('input',ev=>{const e=ev.target;
     if(a===''&&z==='')delete S.hours[e.dataset.m];else S.hours[e.dataset.m]=(+a*60+ +z)/60;save();const b=payBox(e.dataset.m);$('#phs').innerHTML=b.hs;$('#pg').textContent=b.gross;$('#pgs').textContent=b.gs;$('#pn').textContent=b.net;$('#pns').textContent=b.ns;return}
   const f=e.dataset.f;if(!f)return;const o=rootOf(e);if(!o)return;const p=f.split('.'),l=p.pop();let t=o;for(const k of p)t=t[k];
   t[l]=e.type==='number'?(e.value===''?'':Math.max(0,+e.value)):e.value;save();
+  if('period'in e.dataset)$('#perMsg').innerHTML=perTxt(o);
   if($('#msg'))$('#msg').textContent='';
   if(p[0]==='evals'){const s=$('#sum');s.innerHTML=sumTxt(o);s.classList.toggle('off',evalSum(o)!==100)}
 });
@@ -583,6 +604,7 @@ document.addEventListener('change',ev=>{const e=ev.target;
   if(e.id==='hH'||e.id==='hM'){const x=[$('#hH'),$('#hM')];if(x.every(i=>i.getAttribute('aria-invalid')!=='true')){const v=hm(pay(e.dataset.m).h);x.forEach((i,k)=>{i.value=v[k]})}return}
   if('time'in e.dataset){const v=ptime(e.value),bad=!!e.value.trim()&&!v;e.setAttribute('aria-invalid',bad);if(v){e.value=v;if(e.dataset.f)e.dispatchEvent(new Event('input',{bubbles:true}));
     const w=e.closest('.meet');if(w){const[a,b]=$$('[data-time]',w);b.setAttribute('aria-invalid',!!(ptime(a.value)&&ptime(b.value)&&mins(ptime(b.value))<=mins(ptime(a.value))))}}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&'period'in e.target.dataset){e.preventDefault();A.periodAdd({},e.target)}});
 addEventListener('hashchange',()=>{if(dlg.open)dlg.close();cur.tt=null;render();scrollTo(0,0)});
 /* 탭을 여러 개 열어도 서로 덮어쓰지 않게 */
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){const n=parse(e.newValue);if(n){S=n;render()}}});
