@@ -313,7 +313,9 @@ function items(date,sc){
   return out.sort((a,b)=>(a.ev&&a.k!=='personal'?0:1)-(b.ev&&b.k!=='personal'?0:1)||(a.time<b.time?-1:a.time>b.time?1:0));
 }
 const evBtn=(i,date)=>`<button class="ev ${i.k}${i.off?' off':''}" data-act="${i.ev?'event':i.k==='shift'?'shift':'class'}" data-id="${esc(i.id)}" data-date="${date}" title="${esc(i.memo||'')}">${i.time?`<small class="num">${esc(i.time)}</small>`:''}${esc(i.txt)}${i.off?' (휴강)':''}</button>`;
-function gpa(list){const g=list.filter(c=>c.grade in PT&&+c.credit>0);const cr=g.reduce((a,c)=>a+ +c.credit,0);return{cr,avg:cr?g.reduce((a,c)=>a+c.credit*PT[c.grade],0)/cr:null,n:g.length}}
+/* 평가기준에 맞는 성적만 인정. 패논패는 P/NP라 평점에서 빠짐 */
+const gradeOf=c=>c.basis==='패논패'?(['P','NP'].includes(c.grade)?c.grade:''):c.grade in PT?c.grade:'';
+function gpa(list){const g=list.filter(c=>gradeOf(c) in PT&&+c.credit>0);const cr=g.reduce((a,c)=>a+ +c.credit,0);return{cr,avg:cr?g.reduce((a,c)=>a+c.credit*PT[c.grade],0)/cr:null,n:g.length}}
 const g2=v=>v==null?'–':v.toFixed(2);
 
 /* ===== 주소와 화면 ===== */
@@ -381,11 +383,11 @@ function vSem(s){
 /* --- 강좌 --- */
 function gpaBox(s){
   const all=S.courses,here=all.filter(c=>c.semId===s.id);
-  const box=(t,l)=>{const g=gpa(l),a=gpa(l.filter(c=>c.basis==='절대평가')),r=gpa(l.filter(c=>c.basis==='상대평가'));
-    return `<div><h3>${t}</h3><p class="big num">${g2(g.avg)} <small>/ 4.50</small></p><p class="sub small num">성적 입력 ${g.n}과목 · ${hfmt(g.cr)}학점<br>절대평가 ${g2(a.avg)} (${hfmt(a.cr)}학점) · 상대평가 ${g2(r.avg)} (${hfmt(r.cr)}학점)</p></div>`};
+  const box=(t,l)=>{const g=gpa(l),a=gpa(l.filter(c=>c.basis==='절대평가')),r=gpa(l.filter(c=>c.basis==='상대평가')),pf=l.filter(c=>c.basis==='패논패'&&gradeOf(c)),pc=pf.filter(c=>c.grade==='P').reduce((x,c)=>x+(+c.credit||0),0);
+    return `<div><h3>${t}</h3><p class="big num">${g2(g.avg)} <small>/ 4.50</small></p><p class="sub small num">성적 입력 ${g.n}과목 · ${hfmt(g.cr)}학점<br>절대평가 ${g2(a.avg)} (${hfmt(a.cr)}학점) · 상대평가 ${g2(r.avg)} (${hfmt(r.cr)}학점)${pf.length?`<br>패논패 ${pf.length}과목 · P ${hfmt(pc)}학점 (평점 계산에서 제외)`:''}</p></div>`};
   return `<div class="gpa">${box('해당 학기 평점',here)}${box('전체 평점',all)}</div>`}
 function courseRows(s,now){const c=S.courses.filter(x=>x.semId===s.id);
-  return `<table><thead><tr><th>강의명</th><th>강의구분</th><th>평가기준</th><th>수업시간</th><th>강의실</th><th class="r">학점</th><th class="r">성적</th></tr></thead><tbody>${c.map(x=>`<tr class="go" data-act="goCourse" data-id="${esc(x.id)}"><td><a href="#/s/${esc(s.id)}/c/${esc(x.id)}/${now||'basic'}">${esc(cname(x))}</a></td><td>${esc(x.kind)}</td><td>${esc(x.basis)}</td><td class="num">${esc(meetTxt(x))}</td><td>${esc(roomTxt(x))}</td><td class="r num">${esc(x.credit)}</td><td class="r"><b>${esc(x.grade||'–')}</b></td></tr>`).join('')}</tbody></table>`}
+  return `<table><thead><tr><th>강의명</th><th>강의구분</th><th>평가기준</th><th>수업시간</th><th>강의실</th><th class="r">학점</th><th class="r">성적</th></tr></thead><tbody>${c.map(x=>`<tr class="go" data-act="goCourse" data-id="${esc(x.id)}"><td><a href="#/s/${esc(s.id)}/c/${esc(x.id)}/${now||'basic'}">${esc(cname(x))}</a></td><td>${esc(x.kind)}</td><td>${esc(x.basis)}</td><td class="num">${esc(meetTxt(x))}</td><td>${esc(roomTxt(x))}</td><td class="r num">${esc(x.credit)}</td><td class="r"><b>${esc(gradeOf(x)||'–')}</b></td></tr>`).join('')}</tbody></table>`}
 function vCourses(s){const n=S.courses.some(x=>x.semId===s.id),u=`#/s/${esc(s.id)}/new`;
   return `<div class="head"><h1>나의 강좌</h1><a class="btn plus" style="text-decoration:none" href="${u}" aria-label="강좌 추가" title="강좌 추가">+</a></div><div class="sheet">${n?courseRows(s)+gpaBox(s):`<div class="empty">아직 등록한 강좌가 없어요.<br><a class="btn" style="text-decoration:none" href="${u}">첫 강좌 등록</a></div>`}</div>`}
 
@@ -408,7 +410,7 @@ function applyPeriods(c){const r=periods(c.periodText);if(!r)return'';if(r.err)r
   for(const m of r.list)if(!c.meetings.some(x=>+x.day===m.day&&x.start===m.start&&x.end===m.end))c.meetings.push({...m,room});
   c.periodText='';return''}
 const perTxt=c=>{const r=periods(c.periodText);return!r?'':r.err?`<span class="danger">${r.err}</span>`:r.list.map(m=>`${DAYS[m.day]} ${m.start}~${m.end}`).join(', ')};
-const pBasic=c=>`<div class="fields">${F('강의명','name',c.name)}${Sel('평가기준','basis',c.basis,['절대평가','상대평가'])}${F('교과구분','category',c.category)}${Sel('강의구분','kind',c.kind,KINDS)}${F('교과번호(분반)','code',c.code,'placeholder="예: 12345(01)"')}${F('학점','credit',c.credit,'type="number" min="0" max="20" step="0.5"')}
+const pBasic=c=>`<div class="fields">${F('강의명','name',c.name)}${Sel('평가기준','basis',c.basis,['절대평가','상대평가','패논패'])}${F('교과구분','category',c.category)}${Sel('강의구분','kind',c.kind,KINDS)}${F('교과번호(분반)','code',c.code,'placeholder="예: 12345(01)"')}${F('학점','credit',c.credit,'type="number" min="0" max="20" step="0.5"')}
   <div class="wide"><span class="lab">수업시간과 강의실</span><div class="per"><input data-f="periodText" data-period value="${esc(c.periodText)}" placeholder="교시로 입력 (예: 화[1,2,3] 목[5,6])" aria-label="교시로 수업시간 입력" data-focus="per"><button type="button" class="btn" data-act="periodAdd">시간으로 변환</button></div><p class="small sub" id="perMsg" role="status">${perTxt(c)}</p>${c.meetings.map((m,i)=>`<div class="meet"><select data-f="meetings.${i}.day" aria-label="요일">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}"${+m.day===d?' selected':''}>${DAYS[d]}요일</option>`).join('')}</select><input data-f="meetings.${i}.start" data-time value="${esc(m.start)}" placeholder="09:00" aria-label="시작 시간"><span>~</span><input data-f="meetings.${i}.end" data-time value="${esc(m.end)}" placeholder="10:50" aria-label="끝나는 시간"><input data-f="meetings.${i}.room" value="${esc(m.room)}" placeholder="강의실" aria-label="강의실"><button type="button" class="link small" data-act="meetDel" data-i="${i}">삭제</button></div>`).join('')}<button type="button" class="link" data-act="meetAdd">+ 수업시간 추가</button></div></div>`;
 const pProf=c=>`<div class="fields">${F('성명','prof',c.prof)}${F('연락처','contact',c.contact,'placeholder="이메일 또는 전화번호"')}</div>`;
 const evalSum=c=>+EVALS.reduce((a,k)=>a+(+c.evals[k]||0),0).toFixed(2);
@@ -426,7 +428,7 @@ function vCourse(s,c,tab){
   else if(tab==='cal'){const m=dayMode[c.id]||'month',sc={t:'course',id:c.id};
     b=`<div class="subtabs">${[['month','월간 캘린더'],['week','주간 캘린더']].map(([k,t])=>`<button data-act="mode" data-id="${esc(c.id)}" data-m="${k}" aria-pressed="${k===m}">${t}</button>`).join('')}</div>`+(m==='week'?week(sc,s.id):month(sc,s.id))}
   else if(tab==='memo')b=memos('course',c.id);
-  else if(tab==='grade')b=`<h2>내 성적</h2><div class="grades">${GRADES.map(([g,p,r])=>`<button data-act="grade" data-id="${esc(c.id)}" data-g="${g}" data-focus="g${g}" aria-pressed="${c.grade===g}"><b>${g}</b><span class="num">${p.toFixed(2)}<br>${r}점</span></button>`).join('')}</div><p class="sub small">선택한 성적을 한 번 더 누르면 지워져요.</p><h2 style="margin:34px 0 6px">${esc(s.name)} 성적</h2>${courseRows(s,'grade')}${gpaBox(s)}`;
+  else if(tab==='grade')b=`<h2>내 성적</h2><div class="grades">${c.basis==='패논패'?[['P','통과'],['NP','미통과']].map(([g,t])=>`<button data-act="grade" data-id="${esc(c.id)}" data-g="${g}" data-focus="g${g}" aria-pressed="${c.grade===g}"><b>${g}</b><span>${t}</span></button>`).join(''):GRADES.map(([g,p,r])=>`<button data-act="grade" data-id="${esc(c.id)}" data-g="${g}" data-focus="g${g}" aria-pressed="${c.grade===g}"><b>${g}</b><span class="num">${p.toFixed(2)}<br>${r}점</span></button>`).join('')}</div><p class="sub small">선택한 성적을 한 번 더 누르면 지워져요.${c.basis==='패논패'?' 패논패 과목은 평점 계산에 들어가지 않아요.':''}</p><h2 style="margin:34px 0 6px">${esc(s.name)} 성적</h2>${courseRows(s,'grade')}${gpaBox(s)}`;
   else b=form(pBasic(c))+`<p style="margin-top:36px"><button class="link danger" data-act="courseDel" data-id="${esc(c.id)}">이 강좌 삭제</button></p>`;
   return `<div class="head"><div><h1>${esc(cname(c))}</h1><p>${[c.kind,c.credit!==''&&c.credit!=null?c.credit+'학점':'',c.prof,meetTxt(c),roomTxt(c)].filter(Boolean).map(esc).join(' · ')}</p></div></div>${tabs(u,T,T.some(t=>t[0]===tab)?tab:'basic')}<div class="sheet">${b}</div>`}
 
