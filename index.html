@@ -422,11 +422,12 @@ const scAttr=sc=>`data-t="${sc.t}" data-owner="${esc(sc.id||'')}"`;
 const plus=sc=>`<button class="btn plus" data-act="eventNew" ${scAttr(sc)} aria-label="일정 추가" title="일정 추가">+</button>`;
 const navBar=(k,title,unit,long,min)=>`<div class="nav"><button class="btn" data-act="move" data-k="${esc(k)}" data-u="${unit}" data-n="-1" data-focus="prev" aria-label="이전"${min?' disabled':''}>‹</button><h2 class="num${long?' long':''}" aria-live="polite">${title}</h2><button class="btn" data-act="move" data-k="${esc(k)}" data-u="${unit}" data-n="1" data-focus="next" aria-label="다음">›</button><button class="btn today" data-act="move" data-k="${esc(k)}" data-u="today">오늘</button></div>`;
 const mTitle=m=>`${m.slice(0,4)}년 ${+m.slice(5,7)}월`;
-function grid(m,cell){const f=m+'-01',st=addD(f,-D(f).getDay()),n=Math.ceil((D(f).getDay()+new Date(+m.slice(0,4),+m.slice(5),0).getDate())/7)*7;let h=DAYS.map((d,i)=>`<div class="wd${i?'':' sun'}">${d}</div>`).join('');for(let i=0;i<n;i++)h+=cell(addD(st,i));return `<div class="cal">${h}</div>`}
+const wdMon=d=>(D(d).getDay()+6)%7; /* 월요일=0 */
+function grid(m,cell){const f=m+'-01',st=addD(f,-wdMon(f)),n=Math.ceil((wdMon(f)+new Date(+m.slice(0,4),+m.slice(5),0).getDate())/7)*7;let h=[1,2,3,4,5,6,0].map(i=>`<div class="wd${i?'':' sun'}">${DAYS[i]}</div>`).join('');for(let i=0;i<n;i++)h+=cell(addD(st,i));return `<div class="cal">${h}</div>`}
 const dcls=(d,m)=>`day${d.slice(0,7)!==m?' out':''}${d===today()?' now':''}${D(d).getDay()?'':' sun'}`;
 function month(sc,sid){const k=`${sc.t}${sc.id||''}:${sid||'home'}`,m=at(k,sid).slice(0,7);
   return `<div class="bar">${navBar(k,mTitle(m),'m')}<div style="display:flex;gap:24px;align-items:center">${sc.t==='all'?legend():''}${plus(sc)}</div></div>${grid(m,d=>`<div class="${dcls(d,m)}" data-act="eventNew" ${scAttr(sc)} data-date="${d}"><button class="d num" aria-label="${nice(d)} 일정 추가">${+d.slice(8)}</button>${items(d,sc).map(i=>evBtn(i,d)).join('')}</div>`)}`}
-function week(sc,sid){const k=`${sc.t}${sc.id||''}:${sid||'home'}`,c=at(k,sid),st=addD(c,-D(c).getDay()),ds=[0,1,2,3,4,5,6].map(i=>addD(st,i)),e=ds[6];
+function week(sc,sid){const k=`${sc.t}${sc.id||''}:${sid||'home'}`,c=at(k,sid),st=addD(c,-wdMon(c)),ds=[0,1,2,3,4,5,6].map(i=>addD(st,i)),e=ds[6];
   const cs=S.checks.filter(x=>inScope(x,sc)&&x.date>=st&&x.date<=e),dn=cs.filter(x=>x.done).length;
   return `<div class="bar">${navBar(k,`${st.slice(0,4)}년 ${+st.slice(5,7)}.${+st.slice(8)} – ${+e.slice(5,7)}.${+e.slice(8)}`,'w',1)}<div style="display:flex;gap:24px;align-items:center">${sc.t==='all'?legend():''}${dn||showDone?`<button class="link small" data-act="showDone">${showDone?'완료한 일 숨기기':`완료한 일 ${dn}개 보기`}</button>`:''}${plus(sc)}</div></div><div class="week">
   ${ds.map(d=>`<div class="wh num${d===today()?' now':''}">${DAYS[D(d).getDay()]} ${+d.slice(5,7)}.${+d.slice(8)}</div>`).join('')}
