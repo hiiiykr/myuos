@@ -184,7 +184,9 @@ section.part>h2{margin-bottom:18px}
 .pay>div{padding:22px 26px}.pay>div+div{border-left:1px solid var(--pink-line)}
 .pay .big{font-size:34px;display:flex;align-items:baseline;gap:8px}
 .pay .big small{white-space:nowrap}
-.pay .big input#hours{width:140px;height:52px;font-size:32px;font-weight:700;text-align:right}
+.pay .big input#hM{width:76px}
+.pay .big input#hH{width:104px}
+.pay .big input{padding:0 10px!important;height:52px;font-size:32px;font-weight:700;text-align:right}
 
 /* 창 */
 dialog{width:540px;max-width:92vw;max-height:88vh;padding:28px 30px;border:0;background:var(--paper);color:var(--ink);box-shadow:0 18px 60px rgba(58,30,38,.3);overflow:auto}
@@ -245,6 +247,8 @@ const ptime=s=>{const m=/^(\d{1,2})(?::?(\d{2}))?$/.exec(String(s??'').trim());i
 const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const hfmt=n=>String(+n.toFixed(2));
+const hm=n=>{const t=Math.round(n*60);return[Math.floor(t/60),t%60]};
+const tfmt=n=>{const[h,m]=hm(n);return m?(h?`${h}시간 ${m}분`:`${m}분`):`${h}시간`};
 
 /* ===== 저장: 브라우저 두 곳(localStorage + IndexedDB) + 날짜별 사본 + 선택한 파일 ===== */
 const KEY='myuos.data.v1';
@@ -370,7 +374,7 @@ function vSem(s){
   ${T('courses','나의 강좌',c.length?`${c.length}개 강좌 · ${hfmt(cr)}학점`:'아직 등록한 강좌가 없어요')}
   ${T('activities','비교과',ac.length?ac.map(x=>esc(x.name)).slice(0,3).join(', ')+(ac.length>3?` 외 ${ac.length-3}개`:''):'아직 등록한 활동이 없어요')}
   ${T('calendar/month','캘린더',nx?`다음 일정 · ${nice(nx.date)} ${esc(nx.title)}`:'월간 캘린더, 주간 캘린더, 강의 시간표')}
-  ${T('job','알바',`${+m.slice(5)}월 ${hfmt(p.h)}시간 · 실수령 ${won(p.net)}`)}</div>`}
+  ${T('job','알바',`${+m.slice(5)}월 ${tfmt(p.h)} · 실수령 ${won(p.net)}`)}</div>`}
 
 /* --- 강좌 --- */
 function gpaBox(s){
@@ -452,12 +456,12 @@ function memos(scope,id){const l=S.memos.filter(m=>m.scope===scope&&m.ownerId===
 
 /* --- 알바 --- */
 function pay(m){const sum=S.shifts.filter(s=>s.date.startsWith(m)).reduce((a,s)=>a+shiftH(s),0),o=S.hours[m],h=o==null?sum:o,gross=Math.round(h*WAGE),tax=Math.round(gross*33/1000);return{sum,h,manual:o!=null,gross,tax,net:gross-tax}}
-const payBox=m=>{const p=pay(m);return{gross:won(p.gross),gs:`시급 ${won(WAGE)} × ${hfmt(p.h)}시간`,net:won(p.net),ns:`월급에서 3.3% (${won(p.tax)}) 공제`,
-  hs:p.manual?`직접 입력한 시간이에요. 달력 합계는 ${hfmt(p.sum)}시간 <button class="link" data-act="hoursReset" data-m="${m}">달력 합계로 되돌리기</button>`:'달력에 넣은 근무의 합계예요. 숫자를 눌러 고칠 수 있어요.'}};
+const payBox=m=>{const p=pay(m);return{gross:won(p.gross),gs:`시급 ${won(WAGE)} × ${tfmt(p.h)}`,net:won(p.net),ns:`월급에서 3.3% (${won(p.tax)}) 공제`,
+  hs:p.manual?`직접 입력한 시간이에요. 달력 합계는 ${tfmt(p.sum)} <button class="link" data-act="hoursReset" data-m="${m}">달력 합계로 되돌리기</button>`:'달력에 넣은 근무의 합계예요. 숫자를 눌러 고칠 수 있어요.'}};
 function vJob(s){const k='job';let m=at(k).slice(0,7);if(m<JOB_START)m=JOB_START;const p=pay(m),b=payBox(m);
   return `<div class="head"><h1>알바</h1></div><div class="sheet"><div class="bar">${navBar(k,mTitle(m),'m',0,m<=JOB_START)}<button class="btn" data-act="fill" data-m="${m}">요일로 한꺼번에 넣기</button></div>
-  ${grid(m,d=>`<div class="${dcls(d,m)}" data-act="shiftNew" data-date="${d}"><button class="d num" aria-label="${nice(d)} 근무 추가">${+d.slice(8)}</button>${S.shifts.filter(x=>x.date===d).sort((a,b)=>a.start<b.start?-1:1).map(x=>`<button class="ev shift num" data-act="shift" data-id="${esc(x.id)}">${x.start}–${x.end}<br><small>${hfmt(shiftH(x))}시간${x.memo?' · '+esc(x.memo):''}</small></button>`).join('')}</div>`)}
-  <div class="pay"><div><h3>${+m.slice(5)}월에 일한 시간</h3><p class="big"><input id="hours" class="num" data-m="${m}" inputmode="decimal" value="${hfmt(p.h)}" aria-label="일한 시간"> <small>시간</small></p><p class="sub small" id="phs">${b.hs}</p></div><div><h3>월급</h3><p class="big num" id="pg">${b.gross}</p><p class="sub small num" id="pgs">${b.gs}</p></div><div><h3>실수령액</h3><p class="big num" id="pn">${b.net}</p><p class="sub small num" id="pns">${b.ns}</p></div></div></div>`}
+  ${grid(m,d=>`<div class="${dcls(d,m)}" data-act="shiftNew" data-date="${d}"><button class="d num" aria-label="${nice(d)} 근무 추가">${+d.slice(8)}</button>${S.shifts.filter(x=>x.date===d).sort((a,b)=>a.start<b.start?-1:1).map(x=>`<button class="ev shift num" data-act="shift" data-id="${esc(x.id)}">${x.start}–${x.end}<br><small>${tfmt(shiftH(x))}${x.memo?' · '+esc(x.memo):''}</small></button>`).join('')}</div>`)}
+  <div class="pay"><div><h3>${+m.slice(5)}월에 일한 시간</h3><p class="big"><input id="hH" class="num" data-m="${m}" inputmode="numeric" value="${hm(p.h)[0]}" aria-label="일한 시간"><small>시간</small><input id="hM" class="num" data-m="${m}" inputmode="numeric" value="${hm(p.h)[1]}" aria-label="일한 분"><small>분</small></p><p class="sub small" id="phs">${b.hs}</p></div><div><h3>월급</h3><p class="big num" id="pg">${b.gross}</p><p class="sub small num" id="pgs">${b.gs}</p></div><div><h3>실수령액</h3><p class="big num" id="pn">${b.net}</p><p class="sub small num" id="pns">${b.ns}</p></div></div></div>`}
 
 /* ===== 입력 창 ===== */
 const dlg=$('#dlg');let dirty=false;
@@ -568,14 +572,15 @@ document.addEventListener('submit',ev=>{const f=ev.target,k=f.dataset.actSubmit;
 function rootOf(e){const r=e.closest('[data-root]');if(!r)return;return r.dataset.root==='draft'?S.drafts[r.dataset.id]:r.dataset.root==='course'?course(r.dataset.id):S.memos.find(m=>m.id===r.dataset.id)}
 /* 입력하는 즉시 저장 */
 document.addEventListener('input',ev=>{const e=ev.target;
-  if(e.id==='hours'){const v=e.value.trim(),n=Number(v),bad=v!==''&&!(n>=0&&n<=744);e.setAttribute('aria-invalid',bad);if(bad)return;if(v==='')delete S.hours[e.dataset.m];else S.hours[e.dataset.m]=n;save();const b=payBox(e.dataset.m);$('#phs').innerHTML=b.hs;$('#pg').textContent=b.gross;$('#pgs').textContent=b.gs;$('#pn').textContent=b.net;$('#pns').textContent=b.ns;return}
+  if(e.id==='hH'||e.id==='hM'){const[a,z]=[$('#hH'),$('#hM')].map(x=>{const v=x.value.trim(),ok=/^\d{0,3}$/.test(v);x.setAttribute('aria-invalid',!ok);return ok?v:null});if(a==null||z==null)return;
+    if(a===''&&z==='')delete S.hours[e.dataset.m];else S.hours[e.dataset.m]=(+a*60+ +z)/60;save();const b=payBox(e.dataset.m);$('#phs').innerHTML=b.hs;$('#pg').textContent=b.gross;$('#pgs').textContent=b.gs;$('#pn').textContent=b.net;$('#pns').textContent=b.ns;return}
   const f=e.dataset.f;if(!f)return;const o=rootOf(e);if(!o)return;const p=f.split('.'),l=p.pop();let t=o;for(const k of p)t=t[k];
   t[l]=e.type==='number'?(e.value===''?'':Math.max(0,+e.value)):e.value;save();
   if($('#msg'))$('#msg').textContent='';
   if(p[0]==='evals'){const s=$('#sum');s.innerHTML=sumTxt(o);s.classList.toggle('off',evalSum(o)!==100)}
 });
 document.addEventListener('change',ev=>{const e=ev.target;
-  if(e.id==='hours'){if(e.getAttribute('aria-invalid')!=='true')e.value=hfmt(pay(e.dataset.m).h);return}
+  if(e.id==='hH'||e.id==='hM'){const x=[$('#hH'),$('#hM')];if(x.every(i=>i.getAttribute('aria-invalid')!=='true')){const v=hm(pay(e.dataset.m).h);x.forEach((i,k)=>{i.value=v[k]})}return}
   if('time'in e.dataset){const v=ptime(e.value),bad=!!e.value.trim()&&!v;e.setAttribute('aria-invalid',bad);if(v){e.value=v;if(e.dataset.f)e.dispatchEvent(new Event('input',{bubbles:true}));
     const w=e.closest('.meet');if(w){const[a,b]=$$('[data-time]',w);b.setAttribute('aria-invalid',!!(ptime(a.value)&&ptime(b.value)&&mins(ptime(b.value))<=mins(ptime(a.value))))}}}});
 addEventListener('hashchange',()=>{if(dlg.open)dlg.close();cur.tt=null;render();scrollTo(0,0)});
